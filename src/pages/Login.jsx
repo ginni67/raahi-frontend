@@ -13,6 +13,7 @@ function Login({ onLoginSuccess }) {
 
       // Save the login token so future requests can prove who we are.
       localStorage.setItem("raahi_token", response.data.token);
+      localStorage.setItem("raahi_user", JSON.stringify(response.data));
 
       setMessage(`Welcome back, ${response.data.name}!`);
       if (onLoginSuccess) onLoginSuccess(response.data);
