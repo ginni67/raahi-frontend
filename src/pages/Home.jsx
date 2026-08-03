@@ -9,15 +9,12 @@ function Home() {
   const [nearbyRides, setNearbyRides] = useState([]);
   const [message, setMessage] = useState("");
 
-  // On page load, ask the browser for the user's current location — this becomes pickup.
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setPickupCoords([position.coords.longitude, position.coords.latitude]);
       },
-      () => {
-        setMessage("Couldn't get your location — allow location access and refresh.");
-      }
+      () => setMessage("Couldn't get your location — allow location access and refresh.")
     );
   }, []);
 
@@ -30,18 +27,13 @@ function Home() {
     try {
       const response = await api.post("/rides/broadcast", {
         pickup: { coordinates: pickupCoords, label: "My location" },
-        drop: {
-          coordinates: [parseFloat(dropLng), parseFloat(dropLat)],
-          label: dropLabel,
-        },
+        drop: { coordinates: [parseFloat(dropLng), parseFloat(dropLat)], label: dropLabel },
         mode: "instant",
       });
-      setMessage(
-        `Broadcast sent! Estimated fare ₹${response.data.totalFare}, your share ₹${response.data.costSplit}`
-      );
+      setMessage(`Broadcast sent! Estimated fare ₹${response.data.totalFare}, your share ₹${response.data.costSplit}`);
       fetchNearby();
     } catch (error) {
-      setMessage("Error: " + (error.response?.data?.message || "Something went wrong"));
+      setMessage(error.response?.data?.message || "Something went wrong");
     }
   }
 
@@ -58,44 +50,48 @@ function Home() {
   }
 
   return (
-    <div style={{ padding: "40px", fontFamily: "sans-serif" }}>
+    <div className="page">
       <h1>Going this way?</h1>
-      <p>
+      <p style={{ color: "var(--ink-soft)", marginBottom: "20px" }}>
         Pickup: {pickupCoords ? `${pickupCoords[1].toFixed(4)}, ${pickupCoords[0].toFixed(4)}` : "Locating..."}
       </p>
 
-      <form onSubmit={handleBroadcast}>
-        <div>
-          <label>Destination name</label><br />
+      <form onSubmit={handleBroadcast} className="chit">
+        <div className="field">
+          <label>Destination name</label>
           <input value={dropLabel} onChange={(e) => setDropLabel(e.target.value)} placeholder="e.g. District Hospital" />
         </div>
-        <br />
-        <div>
-          <label>Destination latitude</label><br />
+        <div className="field">
+          <label>Destination latitude</label>
           <input value={dropLat} onChange={(e) => setDropLat(e.target.value)} placeholder="e.g. 28.6139" />
         </div>
-        <br />
-        <div>
-          <label>Destination longitude</label><br />
+        <div className="field">
+          <label>Destination longitude</label>
           <input value={dropLng} onChange={(e) => setDropLng(e.target.value)} placeholder="e.g. 77.2090" />
         </div>
-        <br />
-        <button type="submit">Broadcast my route</button>
+        <button type="submit" className="btn-primary">Broadcast my route</button>
       </form>
 
-      {message && <p>{message}</p>}
+      {message && <p className="message-success">{message}</p>}
 
-      <hr style={{ margin: "30px 0" }} />
+      <h2 style={{ marginTop: "30px" }}>Nearby matches</h2>
+      <button onClick={fetchNearby} className="btn-secondary" style={{ marginBottom: "16px" }}>
+        Refresh nearby rides
+      </button>
 
-      <h2>Nearby matches</h2>
-      <button onClick={fetchNearby}>Refresh nearby rides</button>
-      <ul>
-        {nearbyRides.map((ride) => (
-          <li key={ride._id}>
-            {ride.rider?.name || "Someone"} — ₹{ride.costSplit} your share — {ride.distanceKm} km
-          </li>
-        ))}
-      </ul>
+      {nearbyRides.length === 0 ? (
+        <p style={{ color: "var(--ink-soft)" }}>No nearby rides yet.</p>
+      ) : (
+        nearbyRides.map((ride, i) => (
+          <div key={ride._id} className={`chit ${i % 2 === 0 ? "tilt-l" : "tilt-r"}`}>
+            <strong>{ride.rider?.name || "Someone"}</strong>
+            <div className="fare-box">
+              <span>{ride.distanceKm} km away</span>
+              <span className="amount">₹{ride.costSplit}</span>
+            </div>
+          </div>
+        ))
+      )}
     </div>
   );
 }

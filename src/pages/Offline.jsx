@@ -8,8 +8,6 @@ function Offline() {
   const [reply, setReply] = useState("");
   const [queued, setQueued] = useState([]);
 
-  // Simulates what would normally arrive as an incoming SMS from the
-  // Raahi gateway once a nearby match is found.
   function simulateIncomingOffer() {
     setMessages((prev) => [
       ...prev,
@@ -24,12 +22,8 @@ function Offline() {
     e.preventDefault();
     if (!reply.trim()) return;
 
-    const userMessage = { from: "user", text: reply };
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, { from: "user", text: reply }]);
 
-    // Queue the action locally — this is exactly what a real SMS gateway
-    // would do behind the scenes: turn "1" into a real API call once
-    // connectivity (or the gateway) is available.
     try {
       const action = reply.trim() === "1" ? "confirm_ride" : "cancel_ride";
       const response = await api.post("/safety/offline-sync", {
@@ -48,33 +42,22 @@ function Offline() {
         },
       ]);
     } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        { from: "system", text: "Error queuing action — try again." },
-      ]);
+      setMessages((prev) => [...prev, { from: "system", text: "Error queuing action — try again." }]);
     }
 
     setReply("");
   }
 
   return (
-    <div style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "500px" }}>
-      <div
-        style={{
-          background: "#8A560C22",
-          border: "1px solid #8A560C",
-          borderRadius: "8px",
-          padding: "12px 16px",
-          marginBottom: "20px",
-        }}
-      >
+    <div className="page">
+      <div className="banner">
         <strong>No internet · SMS mode active</strong>
         <p style={{ margin: "4px 0 0", fontSize: "13px" }}>
           Rides still work over plain SMS — this screen simulates that flow.
         </p>
       </div>
 
-      <button onClick={simulateIncomingOffer} style={{ marginBottom: "20px" }}>
+      <button onClick={simulateIncomingOffer} className="btn-secondary" style={{ marginBottom: "20px" }}>
         Simulate incoming ride offer
       </button>
 
@@ -84,11 +67,13 @@ function Offline() {
             key={i}
             style={{
               alignSelf: m.from === "user" ? "flex-end" : "flex-start",
-              background: m.from === "user" ? "#17233F" : "#2a2a2a",
-              color: "white",
+              background: m.from === "user" ? "var(--indigo)" : "var(--card)",
+              border: m.from === "user" ? "none" : "1px solid var(--line)",
+              color: m.from === "user" ? "white" : "var(--ink)",
               padding: "10px 14px",
-              borderRadius: "12px",
+              borderRadius: "14px",
               maxWidth: "80%",
+              fontSize: "14px",
             }}
           >
             {m.text}
@@ -101,22 +86,30 @@ function Offline() {
           value={reply}
           onChange={(e) => setReply(e.target.value)}
           placeholder="Reply with 1 or 2..."
-          style={{ flex: 1 }}
+          style={{
+            flex: 1,
+            padding: "11px 14px",
+            borderRadius: "10px",
+            border: "1px solid var(--line)",
+            background: "var(--card)",
+            color: "var(--ink)",
+            fontFamily: "var(--font-body)",
+            fontSize: "14px",
+          }}
         />
-        <button type="submit">Send</button>
+        <button type="submit" className="btn-primary">Send</button>
       </form>
 
-      <h3 style={{ marginTop: "30px" }}>Queued actions (proof they're saved)</h3>
+      <h2 style={{ marginTop: "30px" }}>Queued actions</h2>
       {queued.length === 0 ? (
-        <p style={{ color: "#888" }}>Nothing queued yet.</p>
+        <p style={{ color: "var(--ink-soft)" }}>Nothing queued yet.</p>
       ) : (
-        <ul>
-          {queued.map((q) => (
-            <li key={q._id}>
-              {q.action} — {q.syncStatus}
-            </li>
-          ))}
-        </ul>
+        queued.map((q, i) => (
+          <div key={q._id} className={`chit ${i % 2 === 0 ? "tilt-l" : "tilt-r"}`} style={{ display: "flex", justifyContent: "space-between" }}>
+            <span>{q.action}</span>
+            <span className="stamp-pending">{q.syncStatus}</span>
+          </div>
+        ))
       )}
     </div>
   );

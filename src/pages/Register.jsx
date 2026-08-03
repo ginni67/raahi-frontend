@@ -6,49 +6,46 @@ function Register() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     try {
-      const response = await api.post("/auth/register", {
-        name,
-        phone,
-        password,
-      });
+      const response = await api.post("/auth/register", { name, phone, password });
       setMessage(`Success! Welcome, ${response.data.name}`);
+      setIsError(false);
     } catch (error) {
-      setMessage(
-        "Error: " + (error.response?.data?.message || "Something went wrong")
-      );
+      setMessage(error.response?.data?.message || "Something went wrong");
+      setIsError(true);
     }
   }
 
   return (
-    <div style={{ padding: "40px", fontFamily: "sans-serif" }}>
+    <div className="page">
       <h1>Create your Raahi account</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Name</label><br />
+      <p style={{ color: "var(--ink-soft)", marginBottom: "24px" }}>
+        Join the community — split the ride, split the cost.
+      </p>
+
+      <form onSubmit={handleSubmit} className="chit">
+        <div className="field">
+          <label>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <br />
-        <div>
-          <label>Phone</label><br />
+        <div className="field">
+          <label>Phone</label>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
-        <br />
-        <div>
-          <label>Password</label><br />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+        <div className="field">
+          <label>Password</label>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <br />
-        <button type="submit">Register</button>
+        <button type="submit" className="btn-primary">Register</button>
       </form>
-      {message && <p>{message}</p>}
+
+      {message && (
+        <p className={isError ? "message-error" : "message-success"}>{message}</p>
+      )}
     </div>
   );
 }

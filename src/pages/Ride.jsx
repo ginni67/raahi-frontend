@@ -14,10 +14,9 @@ function Ride() {
     setLoading(true);
     try {
       const response = await api.get("/rides/mine");
-      // Most recent ride first, since the backend already sorts by newest.
       setRide(response.data[0] || null);
     } catch (error) {
-      setMessage("Error loading ride: " + (error.response?.data?.message || "Something went wrong"));
+      setMessage(error.response?.data?.message || "Something went wrong");
     }
     setLoading(false);
   }
@@ -28,52 +27,56 @@ function Ride() {
       await api.post("/safety/sos", {
         rideId: ride._id,
         coordinates: ride.pickupLocation.coordinates,
-        emergencyContacts: ["+919876543210"], // placeholder — real contact picker comes later
+        emergencyContacts: ["+919876543210"],
       });
-      setMessage("🚨 SOS sent — emergency contact has been notified.");
+      setMessage("SOS sent — emergency contact has been notified.");
     } catch (error) {
-      setMessage("Error: " + (error.response?.data?.message || "Something went wrong"));
+      setMessage(error.response?.data?.message || "Something went wrong");
     }
   }
 
-  if (loading) return <div style={{ padding: "40px" }}>Loading your ride...</div>;
+  if (loading) return <div className="page">Loading your ride...</div>;
 
   if (!ride) {
     return (
-      <div style={{ padding: "40px", fontFamily: "sans-serif" }}>
+      <div className="page">
         <h1>No active ride</h1>
-        <p>Broadcast a route from the Home screen first.</p>
+        <p style={{ color: "var(--ink-soft)" }}>Broadcast a route from the Home screen first.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: "40px", fontFamily: "sans-serif" }}>
+    <div className="page">
       <h1>Your ride</h1>
-      <p><strong>Status:</strong> {ride.status}</p>
-      <p><strong>From:</strong> {ride.pickupLocation.label || "Pickup point"}</p>
-      <p><strong>To:</strong> {ride.dropLocation.label || "Drop point"}</p>
-      <p><strong>Distance:</strong> {ride.distanceKm} km</p>
-      <p><strong>Your share:</strong> ₹{ride.costSplit}</p>
 
-      {ride.driver ? (
-        <p><strong>Driver assigned</strong></p>
-      ) : (
-        <p style={{ color: "orange" }}>Waiting for a driver to accept this ride...</p>
-      )}
+      <div className="chit">
+        <p><strong>Status:</strong> {ride.status}</p>
+        <p><strong>From:</strong> {ride.pickupLocation.label || "Pickup point"}</p>
+        <p><strong>To:</strong> {ride.dropLocation.label || "Drop point"}</p>
+        <p><strong>Distance:</strong> {ride.distanceKm} km</p>
 
-      <button onClick={fetchLatestRide}>Refresh status</button>
+        <div className="fare-box">
+          <span>Your share</span>
+          <span className="amount">₹{ride.costSplit}</span>
+        </div>
 
-      <hr style={{ margin: "30px 0" }} />
+        {ride.driver ? (
+          <p className="message-success">Driver assigned</p>
+        ) : (
+          <p style={{ color: "var(--marigold-dark)", fontWeight: 600 }}>
+            Waiting for a driver to accept this ride...
+          </p>
+        )}
 
-      <button
-        onClick={handleSOS}
-        style={{ background: "#D6472E", color: "white", padding: "12px 20px", border: "none", borderRadius: "8px", fontWeight: "bold" }}
-      >
-        🚨 Emergency SOS
+        <button onClick={fetchLatestRide} className="btn-secondary">Refresh status</button>
+      </div>
+
+      <button onClick={handleSOS} className="btn-sos" style={{ marginTop: "20px" }}>
+        Emergency SOS
       </button>
 
-      {message && <p>{message}</p>}
+      {message && <p className="message-success" style={{ marginTop: "12px" }}>{message}</p>}
     </div>
   );
 }

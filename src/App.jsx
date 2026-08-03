@@ -12,12 +12,13 @@ function App() {
   if (view === "home" || view === "ride" || view === "trust" || view === "offline") {
     return (
       <div>
-        <div style={{ padding: "20px 40px 0", fontFamily: "sans-serif" }}>
-          <button onClick={() => setView("home")}>Home</button>{" "}
-          <button onClick={() => setView("ride")}>My Ride</button>{" "}
-          <button onClick={() => setView("trust")}>Trust & Safety</button>{" "}
+        <div className="navbar">
+          <button onClick={() => setView("home")}>Home</button>
+          <button onClick={() => setView("ride")}>My Ride</button>
+          <button onClick={() => setView("trust")}>Trust & Safety</button>
           <button onClick={() => setView("offline")}>Offline Mode</button>
         </div>
+      
         {view === "home" && <Home />}
         {view === "ride" && <Ride />}
         {view === "trust" && <Trust />}
@@ -33,7 +34,7 @@ function App() {
       ) : (
         <Register />
       )}
-      <div style={{ padding: "0 40px 40px", fontFamily: "sans-serif" }}>
+      <div style={{ textAlign: "center", marginTop: "10px" }}>
         <button onClick={() => setView(view === "login" ? "register" : "login")}>
           {view === "login" ? "Need an account? Register instead" : "Already have an account? Log in instead"}
         </button>
