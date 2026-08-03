@@ -24,6 +24,10 @@ function Home() {
       setMessage("Still finding your location — try again in a moment.");
       return;
     }
+    if (!dropLabel.trim() || !dropLat.trim() || !dropLng.trim() || isNaN(parseFloat(dropLat)) || isNaN(parseFloat(dropLng))) {
+      setMessage("Please fill in a destination name and valid latitude/longitude before broadcasting.");
+      return;
+    }
     try {
       const response = await api.post("/rides/broadcast", {
         pickup: { coordinates: pickupCoords, label: "My location" },
